@@ -1,19 +1,23 @@
 <p align="center">
-  <img src="public/app-icon.jpg" alt="ShellSpace App Icon" width="120" style="border-radius: 24px;" />
+  <img src="public/app-icon.jpg" alt="ShellSpace App Icon" width="112" />
 </p>
 
 <h1 align="center">ShellSpace</h1>
 
 <p align="center">
-  <strong>Open-Source Linux Desktop & Virtual Machine Workstation</strong><br />
-  Run full Linux desktop environments, manage ARM64 & x86_64 virtual machines, and install verified Linux packages with a modern Dark Navy & Material Native interface.
+  <strong>Open-Source Linux Desktop &amp; Virtual Machine Workstation</strong><br />
+  Manage ARM64 &amp; x86_64 virtual machines, inspect verified Linux packages, and launch an interactive desktop session with Dark Navy and Material Native themes.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.5.0-3B82F6?style=flat-square" alt="Version 0.5.0" />
-  <img src="https://img.shields.io/badge/license-GPL--3.0-22C55E?style=flat-square" alt="GPL-3.0 License" />
-  <img src="https://img.shields.io/badge/theme-Dark%20Navy%20%7C%20Material%20Native-1E3A8A?style=flat-square" alt="Themes" />
+  <a href="https://github.com/ayush-code303/ShellSpace/releases/tag/v0.5.0">
+    <img src="https://img.shields.io/badge/release-v0.5.0-3B82F6?style=flat-square" alt="Release v0.5.0" />
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/license-GPL--3.0-22C55E?style=flat-square" alt="GPL-3.0 License" />
+  </a>
   <img src="https://img.shields.io/badge/stack-React%2019%20%C2%B7%20TypeScript%20%C2%B7%20Vite-38BDF8?style=flat-square" alt="Tech Stack" />
+  <img src="https://img.shields.io/badge/styling-Tailwind%20CSS%20v4-0EA5E9?style=flat-square" alt="Tailwind CSS v4" />
 </p>
 
 <p align="center">
@@ -24,45 +28,50 @@
 
 ## Overview
 
-**ShellSpace v0.5** is an open-source Linux workstation and virtualization control center. It brings together a Linux desktop launcher (XFCE4, LXQt, MATE), a QEMU/KVM & PRoot Virtual Machine manager, a verified Linux App Store with package manifest inspection, interactive terminal & VM serial console, snapshot backups, and storage management — all wrapped in a crisp, responsive interface designed for both desktop monitors and Android devices.
+**ShellSpace** (`v0.5.0`) is an open-source Linux workstation and virtualization control center built with React 19, TypeScript, Vite, and Tailwind CSS v4. It unifies desktop environment launching (`XFCE4`, `LXQt`, `MATE`), QEMU/KVM & container VM orchestration, a Linux App Store with package manifest inspection, an interactive terminal and per-VM serial console, snapshot management, and storage analytics inside a responsive interface tailored for both desktop browsers and Android viewports.
 
 ---
 
 ## Key Features
 
-- **Custom Dark Navy & Material Android Native Themes**
-  - **Dark Navy** (Default): Midnight navy surfaces (`#070D19` → `#101C33`) with high-contrast cobalt accents (`#3B82F6`).
-  - **Material Native**: Android Material You / Material 3 tonal surfaces (`#10131B` → `#1E2433`), periwinkle accents (`#A8C7FA`), pill-shaped controls, and a Material bottom navigation bar.
-  - **Light & System**: Crisp slate daylight theme or automatic OS detection.
+- **Adaptive Theme Engine**
+  - **Dark Navy** (default): Midnight navy surfaces (`#070D19` → `#101C33`) with cobalt accents (`#3B82F6`).
+  - **Material Native**: Material 3 tonal surfaces (`#10131B` → `#1E2433`), periwinkle accents (`#A8C7FA`), pill-shaped controls, and a bottom navigation bar.
+  - **Light & System**: Slate daylight palette or automatic `prefers-color-scheme` matching.
 - **Machines & Virtual Machines Manager**
-  - Deploy and manage **Ubuntu 24.04.2 LTS**, **Debian 12.9**, **Alpine 3.21.3 Virt**, **Fedora 41 ARM64**, **Arch Linux ARM**, **Kali 2024.4**, and **Ubuntu 24.04 x86_64** images.
-  - Configure vCPUs, RAM, `qcow2` disk size, GPU acceleration (`Turnip/VirGL`, `Zink/Vulkan`, `Software`), and networking (`NAT/SLIRP`, `Bridged`).
-  - One-click **Verify Linux & VM Sources** health check against upstream mirror endpoints and SHA-256 digests.
-  - Direct **Serial Console** attachment for running VMs.
+  - Pre-configured templates for **Ubuntu 24.04.2 LTS** (`aarch64` & `x86_64`), **Debian 12.9**, **Alpine Linux 3.21.3 Virt**, **Fedora 41 ARM64**, **Arch Linux ARM**, and **Kali Linux 2024.4**.
+  - Configure vCPUs, RAM, `qcow2` disk allocation, GPU acceleration (`Turnip/VirGL`, `VirtIO-GPU`, `llvmpipe`), and networking (`NAT (SLIRP)`, `Bridged`, `Host-Only`).
+  - Built-in **Verify Linux & VM Sources** check and direct **Serial Console** attachment for active VMs.
 - **Verified Linux App Store**
-  - Audited upstream Linux packages across Browsers, Development, Virtualization (`qemu-system-aarch64`, `qemu-system-x86-64`, `libvirt-daemon-system`, `podman`, `proot-distro`), Office, Creative, Media, and Utilities.
-  - Built-in **Package Manifest Inspector** displaying exact `apt` / `pkg` initiation commands, dependency lists, target architecture, and official upstream URLs.
+  - Curated upstream Linux packages spanning Internet, Development, Virtualization (`qemu-system-aarch64`, `qemu-system-x86-64`, `libvirt-daemon-system`, `podman`, `proot-distro`), Office, Graphics, Media, and Utilities.
+  - **Package Manifest Inspector** showing `apt` / `pkg` install commands, dependency lists, target architecture, and upstream repository URLs.
 - **Interactive Desktop Environment Session**
-  - Full-screen workspace with custom Panther wallpaper, top panel, floating dock, and trackpad/touch toggle.
-  - Includes live **Terminal**, interactive **Thunar File Explorer**, runnable **Code OSS** editor, **Firefox** preview, **System & VM Monitor**, and pinned **Android App Bridge** shortcuts.
-- **Desktop Tools, Snapshots & Storage Analytics**
-  - Pin and reorder up to 8 Android bridge apps on the Linux dock.
-  - Create, restore, and delete full workstation snapshots.
-  - Inspect disk usage across Linux rootfs, `qcow2` VM images, `/home`, and `/var/cache/apt` with one-tap cache cleanup.
+  - Full-screen workspace with custom Panther wallpaper, top bar, floating dock, and trackpad/touch toggle.
+  - Includes an interactive **Terminal**, **Thunar-style File Explorer**, **Code OSS** editor scratchpad, **Firefox** preview, **System & VM Monitor**, and pinned **Android App Bridge** shortcuts.
+- **Desktop Tools, Snapshots & Storage**
+  - Pin and reorder up to 8 Android App Bridge shortcuts on the desktop dock.
+  - Create, restore, and remove workstation snapshots.
+  - Inspect storage breakdown across Linux system rootfs, `qcow2` VM images, `/home`, and `/var/cache/apt` with one-tap cache cleanup.
 
 ---
 
-## Quick Start
+## Pre-built Releases
+
+Download packaged static builds and SHA-256 verification checksums from [GitHub Releases](https://github.com/ayush-code303/ShellSpace/releases).
+
+---
+
+## Getting Started
 
 ### Prerequisites
 
-- **Node.js** `20+` (Node 22 recommended)
+- **Node.js** `20+` (Node 22+ recommended)
 - **npm** `10+`
 
 ### Run Locally
 
 ```bash
-git clone https://github.com/<your-username>/ShellSpace.git
+git clone https://github.com/ayush-code303/ShellSpace.git
 cd ShellSpace
 npm install
 npm run dev
@@ -70,43 +79,36 @@ npm run dev
 
 Open `http://localhost:3000` in your browser.
 
-### Production Build & Verification
+### Available Scripts
 
-```bash
-npm run lint
-npm run build
-```
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the Vite development server on port `3000` |
+| `npm run build` | Build the production bundle into `dist/` |
+| `npm run preview` | Preview the production `dist/` build locally on port `3000` |
+| `npm run lint` | Run TypeScript type-checking (`tsc --noEmit`) |
 
 ---
 
-## Publishing a `v0.5` Android APK on GitHub
+## Project Structure
 
-Packaging and publishing ShellSpace `v0.5` as an Android APK takes just a few minutes on your machine:
-
-### 1. Package the Web Build into an Android APK
-
-```bash
-npm run build
-npm install @capacitor/core @capacitor/cli @capacitor/android
-npx cap init ShellSpace com.shellspace.desktop --web-dir dist
-npx cap add android
-npx cap sync android
+```text
+ShellSpace/
+├── public/                 # Static branding assets (app-icon.jpg, main-wallpaper.jpg)
+├── src/
+│   ├── assets/images/      # Bundled icon and wallpaper artwork
+│   ├── components/         # AppShell, SettingsModal, TerminalSheet, QuickLaunchModal, UI primitives
+│   ├── context/            # AppContext (persisted state, VM lifecycle, package queue, shell engine)
+│   ├── data/               # Verified package catalog, VM templates, display presets
+│   ├── screens/            # Home, Machines, AppCatalog, DesktopTools, Storage, DesktopEnvironment, Welcome, Setup
+│   ├── App.tsx             # Top-level router and modal/toast orchestration
+│   └── index.css           # Tailwind CSS v4 setup and theme tokens
+├── doc/                    # Architecture, Development, Compatibility, and Roadmap docs
+├── COMPLIANCE.md           # Licensing and release verification checklist
+├── NOTICE.md               # Upstream attribution and non-endorsement notice
+├── RELEASING.md            # Maintainer guide for Android APK wrapping and GitHub releases
+└── package.json
 ```
-
-Build the signed APK in Android Studio (**Build → Generate Signed Bundle / APK → APK**) or via Gradle (`cd android && ./gradlew assembleRelease`), then rename it to `ShellSpace-v0.5.apk`.
-
-### 2. Publish the `v0.5` Release on GitHub
-
-- **Via GitHub Website (Easiest)**:
-  1. Go to your repository on GitHub → click **Releases** → **Draft a new release**.
-  2. Click **Choose a tag** → enter `v0.5` → click **Create new tag: v0.5 on publish**.
-  3. Title it **ShellSpace v0.5**, drag and drop `ShellSpace-v0.5.apk` into **Attach binaries**, and click **Publish release**.
-- **Via GitHub CLI (`gh`)**:
-  ```bash
-  gh release create v0.5 ./ShellSpace-v0.5.apk --title "ShellSpace v0.5" --generate-notes
-  ```
-
-See [RELEASING.md](RELEASING.md) for keystore signing details.
 
 ---
 
@@ -114,13 +116,14 @@ See [RELEASING.md](RELEASING.md) for keystore signing details.
 
 - [Architecture Overview](doc/ARCHITECTURE.md)
 - [Development Guide](doc/DEVELOPMENT.md)
-- [Releasing & APK Publishing](RELEASING.md)
 - [Roadmap](doc/ROADMAP.md)
+- [Releasing & APK Packaging](RELEASING.md)
 - [Compliance & Licensing](COMPLIANCE.md)
+- [Notices](NOTICE.md)
 
 ---
 
 ## License
 
 ShellSpace is free and open-source software licensed under the **GNU General Public License v3.0 (GPL-3.0)**.
-See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md) for details.
+See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md) for full details.
