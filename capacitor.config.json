@@ -1,0 +1,15 @@
+{
+  "appId": "com.shellspace.desktop",
+  "appName": "ShellSpace",
+  "webDir": "dist",
+  "backgroundColor": "#070D19",
+  "android": {
+    "backgroundColor": "#070D19",
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

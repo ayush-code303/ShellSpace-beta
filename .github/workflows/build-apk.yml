@@ -1,0 +1,137 @@
+name: Build & Publish Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "GitHub Release tag (e.g. v0.5.0)"
+        required: true
+        default: "v0.5.0"
+      publish_release:
+        description: "Attach built APK to GitHub Release"
+        type: boolean
+        default: true
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Resolve version & tag
+        id: meta
+        run: |
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          if [ "${{ github.event_name }}" = "push" ]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="${{ inputs.release_tag }}"
+          fi
+          echo "version=${PKG_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies & build web app
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm run build
+
+      - name: Wrap with Capacitor Android
+        run: |
+          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
+          npx cap add android
+
+      - name: Generate Android app icon & splash assets
+        run: |
+          mkdir -p assets
+          if ! command -v convert >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y imagemagick
+          fi
+          convert public/app-icon.jpg -resize 1024x1024^ -gravity center -extent 1024x1024 assets/icon-only.png
+          cp assets/icon-only.png assets/icon-foreground.png
+          convert -size 1024x1024 xc:"#070D19" assets/icon-background.png
+          convert public/main-wallpaper.jpg -resize 2732x2732^ -gravity center -extent 2732x2732 assets/splash.png
+          cp assets/splash.png assets/splash-dark.png
+          npx capacitor-assets generate --android --iconBackgroundColor '#070D19' --iconBackgroundColorDark '#070D19' --splashBackgroundColor '#070D19' --splashBackgroundColorDark '#070D19'
+
+      - name: Configure Android version & sync web assets
+        run: |
+          VERSION="${{ steps.meta.outputs.version }}"
+          sed -i "s/versionName \".*\"/versionName \"${VERSION}\"/" android/app/build.gradle
+          sed -i "s/versionCode [0-9]*/versionCode 5/" android/app/build.gradle
+          npx cap sync android
+
+      - name: Build Android APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          OUT_APK="ShellSpace-${TAG}.apk"
+          cd android
+          chmod +x gradlew
+
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > release.keystore
+            ./gradlew assembleRelease
+            APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+            ZIPALIGN=$(find "$ANDROID_HOME/build-tools" -name zipalign | sort -V | tail -n 1)
+            "$ZIPALIGN" -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk app-aligned.apk
+            "$APKSIGNER" sign \
+              --ks release.keystore \
+              --ks-pass "pass:${ANDROID_KEYSTORE_PASSWORD}" \
+              --ks-key-alias "${ANDROID_KEY_ALIAS}" \
+              --key-pass "pass:${ANDROID_KEY_PASSWORD}" \
+              --out "../${OUT_APK}" \
+              app-aligned.apk
+          else
+            ./gradlew assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk "../${OUT_APK}"
+          fi
+
+          cd ..
+          sha256sum "${OUT_APK}" > "SHA256SUMS-${TAG}.txt"
+          ls -lh "${OUT_APK}" "SHA256SUMS-${TAG}.txt"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShellSpace-${{ steps.meta.outputs.tag }}-apk
+          path: |
+            ShellSpace-${{ steps.meta.outputs.tag }}.apk
+            SHA256SUMS-${{ steps.meta.outputs.tag }}.txt
+
+      - name: Attach APK to GitHub Release
+        if: github.event_name == 'push' || inputs.publish_release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          OUT_APK="ShellSpace-${TAG}.apk"
+          SUMS="SHA256SUMS-${TAG}.txt"
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${OUT_APK}" "${SUMS}" --clobber
+          else
+            gh release create "${TAG}" "${OUT_APK}" "${SUMS}" \
+              --title "ShellSpace ${TAG}" \
+              --generate-notes
+          fi
