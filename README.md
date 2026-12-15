@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Open-Source Linux Desktop &amp; Virtual Machine Workstation</strong><br />
-  Manage ARM64 &amp; x86_64 virtual machines, inspect verified Linux packages, and launch an interactive desktop session with Dark Navy and Material Native themes.
+  Manage ARM64 &amp; x86_64 virtual machines, inspect verified Linux packages, and launch an interactive desktop session.
 </p>
 
 <p align="center">
@@ -34,10 +34,7 @@
 
 ## Key Features
 
-- **Adaptive Theme Engine**
-  - **Dark Navy** (default): Midnight navy surfaces (`#070D19` → `#101C33`) with cobalt accents (`#3B82F6`).
-  - **Material Native**: Material 3 tonal surfaces (`#10131B` → `#1E2433`), periwinkle accents (`#A8C7FA`), pill-shaped controls, and a bottom navigation bar.
-  - **Light & System**: Slate daylight palette or automatic `prefers-color-scheme` matching.
+
 - **Machines & Virtual Machines Manager**
   - Pre-configured templates for **Ubuntu 24.04.2 LTS** (`aarch64` & `x86_64`), **Debian 12.9**, **Alpine Linux 3.21.3 Virt**, **Fedora 41 ARM64**, **Arch Linux ARM**, and **Kali Linux 2024.4**.
   - Configure vCPUs, RAM, `qcow2` disk allocation, GPU acceleration (`Turnip/VirGL`, `VirtIO-GPU`, `llvmpipe`), and networking (`NAT (SLIRP)`, `Bridged`, `Host-Only`).
