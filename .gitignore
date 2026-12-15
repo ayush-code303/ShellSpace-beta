@@ -20,6 +20,12 @@ build/
 key.properties
 local.properties
 
+# Node & Vite build artifacts
+node_modules/
+dist/
+dist-ssr/
+*.local
+
 # Local diagnostics and one-off development artifacts.
 /PROJECT_STATUS.md
 /TestFd.kt
