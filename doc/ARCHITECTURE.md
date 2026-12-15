@@ -1,53 +1,46 @@
-# ShellSpace Architecture
+# ShellSpace Architecture (v0.5)
 
-ShellSpace runs a full Linux desktop on ARM64 Android devices without requiring an external VNC client or a separate Termux installation.
+ShellSpace is a modular Linux Desktop & Virtual Machine workstation built with React 19,
+TypeScript, Vite, and Tailwind CSS v4, designed to run natively in the browser or packaged
+for Android (`com.shellspace.desktop`).
 
-## High-Level Components
+## Core Architecture
 
 ```mermaid
 flowchart TB
-    UI["Flutter UI (app/lib/)"]
-    Bridge["MethodChannel 'com.shellspace/core' (MainActivity.kt)"]
-    Native["Non-Root Native Mode (LinuxRuntime.kt)<br/>filesDir/usr + libsocket_hook.so (LD_PRELOAD)<br/>Optional PRoot Debian"]
-    Chroot["Rooted Chroot Mode (ChrootRuntime.kt)<br/>filesDir/rootfs (Ubuntu 24.04) + su<br/>libshellspace-close-range.so"]
-    X11["X11ServerService (:x11 process)<br/>libXlorie.so on DISPLAY=:0"]
-    Desktop["DesktopActivity (UI process)<br/>LorieView + X11InputController + ExtraKeysBar"]
-    AppBridge["AndroidAppBridge<br/>Abstract socket: shellspace.android-app-launcher"]
+    Shell["AppShell (Sidebar + Topbar + Material Bottom Nav)"]
+    State["AppContext (Persisted Workstation State & Theme Engine)"]
+    Catalog["Verified Catalog (src/data/catalog.ts)<br/>APT/Debian Packages & Upstream VM Images"]
+    Home["Overview Dashboard (HomeScreen)"]
+    Machines["Machines & VMs (MachinesScreen)<br/>QEMU/KVM + PRoot + Podman"]
+    Store["Linux App Store (AppCatalogScreen)<br/>Manifest Inspector + apt/dpkg Queue"]
+    Desktop["Desktop Session (DesktopEnvironmentScreen)<br/>XFCE4/LXQt/MATE + Terminal + Files + Code OSS + Monitor"]
+    Tools["Desktop Tools & Storage<br/>Android Bridge Dock + Snapshots + Disk Telemetry"]
 
-    UI --> Bridge
-    Bridge --> Native
-    Bridge --> Chroot
-    Native --> X11
-    Chroot --> X11
-    X11 -- "AIDL IX11Service (ParcelFileDescriptor)" --> Desktop
-    Native --> AppBridge
-    Chroot --> AppBridge
+    Shell --> State
+    State --> Catalog
+    Shell --> Home
+    Shell --> Machines
+    Shell --> Store
+    Shell --> Tools
+    State --> Desktop
 ```
 
-## Execution Modes
+## Key Subsystems
 
-### 1. Non-Root Native Mode (`LinuxRuntime.kt`)
-- **Prefix layout**: Extracts `app/assets/bootstrap-aarch64.zip` into `filesDir/usr` (`PREFIX`) and uses `filesDir/home` (`HOME`) and `filesDir/tmp` (`TMPDIR`).
-- **Path relocation without PRoot**: Uses `libsocket_hook.so` (`app/assets/socket_hook.c`) via `LD_PRELOAD` to rewrite hardcoded `/data/data/com.termux/files/usr` and FHS paths (`/usr/`, `/bin/`, `/lib/`, `/etc/`, `/var/`, `/tmp/`) and `/tmp/.X11-unix/X0` socket connections into `SHELLSPACE_PREFIX` / `TMPDIR`.
-- **Package management**: Configures a `dpkgroot` symlink tree, `apt` path overrides (`99-shellspace-paths.conf`), `shellspace-relocate-shebangs`, and an `update-alternatives` no-op wrapper so `pkg`/`apt`/`dpkg` packages from Termux, X11, and TUR repositories install cleanly into the app-private prefix.
-- **Optional PRoot Debian**: For packages unavailable in Termux/TUR, users can install `proot_debian` from the Featured tab (`AppCatalogScreen`).
-- **Services**: Starts a dedicated `dbus-daemon` child process and PulseAudio (AAudio on API 26+).
-
-### 2. Rooted Chroot Mode (`ChrootRuntime.kt`, `RootfsManager.kt`, `RootShell.kt`)
-- **Rootfs**: Downloads and extracts Ubuntu 24.04 Base or Kali Linux NetHunter ARM64 tarballs into `filesDir/rootfs`.
-- **Mounts**: Binds `/proc`, `/sys`, `/dev`, `/dev/pts`, `/dev/shm`, `/run`, `/tmp`, and `filesDir/tmp/.X11-unix` into the chroot.
-- **Kernel compatibility**: Compiles `app/android/app/src/main/assets/shellspace/close_range_compat.c` into `/usr/local/lib/libshellspace-close-range.so` and preloads it so GLib/XFCE processes fall back cleanly on Android 5.4-derived kernels where `close_range()` returns `EINVAL`.
-- **Services & Package Store**: Starts a bounded PulseAudio daemon inside chroot (with `module-null-sink` fallback) and implements full App Store (`apt-cache`/`apt-get`/`dpkg-query`) and storage management parity with native mode.
-- **Profile & launcher staging**: Because `apt` makes `/root` and `/usr` root-owned inside `rootfs`, `ChrootRuntime` stages XFCE mobile configs (`XfceMobileProfile.kt`) and Android app launchers (`AndroidAppBridge.kt`) in `cacheDir/shellspace-xfce-profile` and copies them into `rootfs` via `su` with `chown -R 0:0`.
-
-## Embedded X11 Display (`:x11` Process)
-
-- `X11ServerService` (`app/android/app/src/main/kotlin/com/orailnoor/shellspace/x11/X11ServerService.kt`) runs in its own Android process (`android:process=":x11"`) so `libXlorie.so` owns an isolated file-descriptor table.
-- `X11ServiceClient` binds to `IX11Service` (`IX11Service.aidl`) from `DesktopActivity` and receives `ParcelFileDescriptor` handles for `LorieView` (`com.termux.x11.LorieView`) and logcat diagnostics.
-- `X11InputController` and `ExtraKeysBar` handle touch/trackpad/mouse input and modifier keys, while `ClipboardSync` synchronizes Android and X11 clipboards via `xclip`.
-
-## Android ↔ Linux Desktop Integration
-
-- **Foreground service (`ShellSpaceService.kt`)**: Runs as a `dataSync` foreground service with a `PARTIAL_WAKE_LOCK`, notification Open/Stop actions, and starts `AndroidAppBridge`.
-- **AndroidAppBridge (`AndroidAppBridge.kt`)**: Listens on the abstract Unix domain socket `\0shellspace.android-app-launcher`. Generated `.desktop` entries and XFCE dock launchers invoke `.local/bin/shellspace-launch-android-app.py`, which writes an Android package name or `action:<setting>` command to the socket so Android launches the target app or system settings screen.
-- **DesktopIntegration (`DesktopIntegration.kt`)**: Provides unified search (`searchDesktopItems`) across Android apps, Linux `.desktop` files, folders, and settings, plus home/package snapshot backup and restore (`ShellSpace-YYYYMMDD-HHmmss.zip`).
+- **Theme Engine (`src/index.css`, `src/context/AppContext.tsx`)**:
+  Supports **Dark Navy** (default midnight palette), **Material Native** (Android Material 3
+  tonal surfaces and rounded pill controls), **Light** (crisp slate daylight), and **System**
+  (tracks `prefers-color-scheme`).
+- **Verified Linux & VM Registry (`src/data/catalog.ts`)**:
+  Defines authentic Linux packages (`firefox`, `code-oss`, `qemu-system-aarch64`,
+  `qemu-system-x86-64`, `libvirt-daemon-system`, `podman`, `thunar`, `python3`, `nodejs`,
+  `libreoffice`, `gimp`, `blender`, `vlc`, `neovim`, `wireshark`, etc.) alongside verified
+  upstream ARM64 and x86_64 VM templates (Ubuntu 24.04.2 LTS, Debian 12.9, Alpine 3.21.3,
+  Fedora 41, Arch Linux ARM, Kali 2024.4).
+- **Interactive Shell & Serial Console (`TerminalSheet.tsx`)**:
+  Provides Linux shell and per-VM serial console execution (`apt show`, `apt search`,
+  `virsh list`, `qemu-system-aarch64 --version`, `proot-distro list`, `neofetch`, `uname -a`).
+- **Desktop Environment Workspace (`DesktopEnvironmentScreen.tsx`)**:
+  Full-screen desktop workspace with floating dock, trackpad/touch toggle, interactive file
+  explorer, Code OSS editor, browser preview, live system/VM monitor, and Android bridge pins.

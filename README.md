@@ -1,237 +1,126 @@
-# ShellSpace
+<p align="center">
+  <img src="public/app-icon.jpg" alt="ShellSpace App Icon" width="120" style="border-radius: 24px;" />
+</p>
 
-Run a full Linux desktop on any Android phone. Not a terminal. Not an emulator. A complete desktop environment with direct kernel access -- VS Code, Blender, Metasploit, local AI, all of it.
+<h1 align="center">ShellSpace</h1>
 
-Connect your phone to a monitor and it becomes a Linux PC. Unplug it and your entire setup comes with you.
+<p align="center">
+  <strong>Open-Source Linux Desktop & Virtual Machine Workstation</strong><br />
+  Run full Linux desktop environments, manage ARM64 & x86_64 virtual machines, and install verified Linux packages with a modern Dark Navy & Material Native interface.
+</p>
 
-> [!IMPORTANT]
-> ShellSpace is an independent GPL-3.0 open-source project that incorporates
-> modified Termux:X11 components. It is not affiliated with or endorsed by
-> Termux, Termux:X11, TUR, Canonical, or Ubuntu.
->
-> - **Source and licenses:** <https://github.com/orailnoor/ShellSpace>
-> - **Termux:X11 upstream:** <https://github.com/termux/termux-x11>
+<p align="center">
+  <img src="https://img.shields.io/badge/version-0.5.0-3B82F6?style=flat-square" alt="Version 0.5.0" />
+  <img src="https://img.shields.io/badge/license-GPL--3.0-22C55E?style=flat-square" alt="GPL-3.0 License" />
+  <img src="https://img.shields.io/badge/theme-Dark%20Navy%20%7C%20Material%20Native-1E3A8A?style=flat-square" alt="Themes" />
+  <img src="https://img.shields.io/badge/stack-React%2019%20%C2%B7%20TypeScript%20%C2%B7%20Vite-38BDF8?style=flat-square" alt="Tech Stack" />
+</p>
 
+<p align="center">
+  <img src="public/main-wallpaper.jpg" alt="ShellSpace Workstation Banner" width="100%" />
+</p>
 
-## What This Actually Runs
+---
 
-Everything below has been tested and confirmed working:
+## Overview
 
-- **LibreOffice** -- Word processing, spreadsheets, presentations. Fully functional.
-- **VS Code** -- Full version. Python, PIP, extensions, everything.
-- **Claude Code** -- AI coding agent running directly in terminal.
-- **Blender** -- Installs and opens. Laggy on mobile hardware, but it runs.
-- **Wireshark** -- Full network analysis, every packet and protocol.
-- **Metasploit** -- Pentesting framework, runs fine.
-- **Local AI** -- Offline LLM inference, 5+ tokens/second, no API needed.
+**ShellSpace v0.5** is an open-source Linux workstation and virtualization control center. It brings together a Linux desktop launcher (XFCE4, LXQt, MATE), a QEMU/KVM & PRoot Virtual Machine manager, a verified Linux App Store with package manifest inspection, interactive terminal & VM serial console, snapshot backups, and storage management — all wrapped in a crisp, responsive interface designed for both desktop monitors and Android devices.
 
-If it runs on Ubuntu, it runs here.
+---
 
-## How It Works
+## Key Features
 
-The Linux environment runs through Termux with direct access to the phone's kernel. No emulation, no translation -- native performance.
+- **Custom Dark Navy & Material Android Native Themes**
+  - **Dark Navy** (Default): Midnight navy surfaces (`#070D19` → `#101C33`) with high-contrast cobalt accents (`#3B82F6`).
+  - **Material Native**: Android Material You / Material 3 tonal surfaces (`#10131B` → `#1E2433`), periwinkle accents (`#A8C7FA`), pill-shaped controls, and a Material bottom navigation bar.
+  - **Light & System**: Crisp slate daylight theme or automatic OS detection.
+- **Machines & Virtual Machines Manager**
+  - Deploy and manage **Ubuntu 24.04.2 LTS**, **Debian 12.9**, **Alpine 3.21.3 Virt**, **Fedora 41 ARM64**, **Arch Linux ARM**, **Kali 2024.4**, and **Ubuntu 24.04 x86_64** images.
+  - Configure vCPUs, RAM, `qcow2` disk size, GPU acceleration (`Turnip/VirGL`, `Zink/Vulkan`, `Software`), and networking (`NAT/SLIRP`, `Bridged`).
+  - One-click **Verify Linux & VM Sources** health check against upstream mirror endpoints and SHA-256 digests.
+  - Direct **Serial Console** attachment for running VMs.
+- **Verified Linux App Store**
+  - Audited upstream Linux packages across Browsers, Development, Virtualization (`qemu-system-aarch64`, `qemu-system-x86-64`, `libvirt-daemon-system`, `podman`, `proot-distro`), Office, Creative, Media, and Utilities.
+  - Built-in **Package Manifest Inspector** displaying exact `apt` / `pkg` initiation commands, dependency lists, target architecture, and official upstream URLs.
+- **Interactive Desktop Environment Session**
+  - Full-screen workspace with custom Panther wallpaper, top panel, floating dock, and trackpad/touch toggle.
+  - Includes live **Terminal**, interactive **Thunar File Explorer**, runnable **Code OSS** editor, **Firefox** preview, **System & VM Monitor**, and pinned **Android App Bridge** shortcuts.
+- **Desktop Tools, Snapshots & Storage Analytics**
+  - Pin and reorder up to 8 Android bridge apps on the Linux dock.
+  - Create, restore, and delete full workstation snapshots.
+  - Inspect disk usage across Linux rootfs, `qcow2` VM images, `/home`, and `/var/cache/apt` with one-tap cache cleanup.
 
-The setup script installs a full desktop (XFCE4/LXQt/MATE/KDE) inside Termux using the Termux User Repository (TUR) for GUI apps. For tools not available in TUR (Wireshark, Metasploit, etc.), a Proot container provides a standard Ubuntu/Debian/Kali environment where you install anything with `apt`.
+---
 
-The automatic menu sync scans what you install inside Proot and adds it directly to your desktop app menu. No need to enter the container every time.
+## Quick Start
 
-## ShellSpace App (Standalone)
+### Prerequisites
 
-ShellSpace is available as a standalone Android application that completely automates this process without requiring a separate Termux installation. It renders through an embedded Termux:X11 server running in its own Android process (`:x11`); the app does not use VNC.
+- **Node.js** `20+` (Node 22 recommended)
+- **npm** `10+`
 
-- **Rooted phones:** Run Ubuntu 24.04 Base or Kali NetHunter through `chroot` (`ChrootRuntime`), with full App Store and Storage parity.
-- **Non-rooted phones:** Run an app-private native Termux userspace (`LinuxRuntime`) using `libsocket_hook.so` (`LD_PRELOAD`) and install desktop packages from the X11 and TUR repositories. PRoot is not used by default (optional Debian PRoot is available in the App Catalog).
-- **Desktop environment:** Choose between **XFCE4** (with mobile-tuned `XfceMobileProfile` and `AndroidAppBridge` dock integration), **LXQt**, or **MATE** during setup, and configure display scale/resolution (`125%`, `150%`, `175%`, `Native 100%`, or `1080p HD`) in Settings.
-- **Rendering:** Both modes connect directly to the embedded X11 server on `DISPLAY=:0`. Adreno devices use Turnip/Zink hardware acceleration in native mode when available; other GPUs (and chroot mode) use Mesa `llvmpipe` software rendering.
-- **Automated setup:** The app extracts the bundled ARM64 Termux bootstrap, configures its private package prefix, and installs the desktop automatically.
-
-Download the latest release APK from the Releases tab and sideload it to begin.
-
-## Documentation (`doc/`)
-
-- [Architecture Overview](doc/ARCHITECTURE.md) — Native vs. chroot runtimes, `libsocket_hook.so`, `:x11` AIDL boundary, and `AndroidAppBridge`.
-- [Development Guide](doc/DEVELOPMENT.md) — SDK prerequisites, `targetSdk 28` rationale, build/test commands, and native `.so` notes.
-- [Compatibility & Troubleshooting](doc/COMPATIBILITY.md) — GPU acceleration matrix, Phantom Process Killer, and external displays (see also [APP_TROUBLESHOOTING.md](APP_TROUBLESHOOTING.md)).
-- [Roadmap & Release Status](doc/ROADMAP.md) — Compliance checklist and planned feature parity.
-
-## Legacy Termux Script Setup
-
-If you prefer manual installation inside the standalone Termux + Termux-X11 apps instead of using the ShellSpace Android app:
-
-- Any Android phone (ARM64)
-- [Termux](https://f-droid.org/en/packages/com.termux/) (install from F-Droid, not Play Store)
-- [Termux-X11](https://github.com/termux/termux-x11/releases/tag/nightly) (for on-phone display)
-
-### For Monitor Output ( Optional )
-
-**Option A: USB-C Display Output**
-If your phone supports display output over USB-C, just use a USB-C to HDMI adapter. Done.
-
-**Option B: Raspberry Pi Bridge**
-For phones without display output (most mid-range phones with USB 2.0), use a Raspberry Pi Zero 2W as a bridge:
-- Raspberry Pi Zero 2W with Raspberry Pi OS
-- Micro USB to USB-C cable
-- USB-C hub
-- Micro HDMI to HDMI adapter
-- SD card with Pi firmware
-- Wireless keyboard and mouse
-
-The Pi connects to the phone via USB tethering, detects the phone's IP automatically, and opens a VNC viewer to display the phone's desktop on the monitor.
-
-## Installation
-
-### Step 1: Install Termux
-
-Download and install Termux from F-Droid:
-https://f-droid.org/en/packages/com.termux/
-
-Do NOT use the Play Store version. It is outdated and will not work.
-
-### Step 2: Install Termux-X11
-
-Download the latest APK from:
-https://github.com/termux/termux-x11/releases/tag/nightly
-
-Install it on your phone. This is the display server that renders the desktop.
-
-### Step 3: Run the Setup Script
-
-Open Termux and run:
+### Run Locally
 
 ```bash
-curl -sL https://raw.githubusercontent.com/orailnoor/ShellSpace/main/termux-linux-setup.sh -o setup.sh
-bash setup.sh
+git clone https://github.com/<your-username>/ShellSpace.git
+cd ShellSpace
+npm install
+npm run dev
 ```
 
-The script will:
-1. Update Termux packages
-2. Add X11 and TUR repositories
-3. Install your chosen desktop environment (XFCE4/LXQt/MATE/KDE)
-4. Set up GPU acceleration (Turnip for Adreno, Zink fallback for others)
-5. Install Firefox, Git, Python, and core tools
-6. Set up a Proot Linux container (Ubuntu/Debian/Kali)
-7. Create the App Bridge for automatic menu syncing
-8. Apply a modern dark theme
-9. Optionally set up VNC for remote access
+Open `http://localhost:3000` in your browser.
 
-### Step 4: Start the Desktop
-
-After installation completes:
+### Production Build & Verification
 
 ```bash
-bash ~/start-x11.sh
+npm run lint
+npm run build
 ```
 
-Then open the Termux-X11 app on your phone. Your desktop is ready.
+---
 
-### Step 5: Install Apps Inside Proot
+## Publishing a `v0.5` Android APK on GitHub
 
-To install tools that are not in TUR:
+Packaging and publishing ShellSpace `v0.5` as an Android APK takes just a few minutes on your machine:
+
+### 1. Package the Web Build into an Android APK
 
 ```bash
-bash ~/start-proot.sh
-apt install wireshark    # or any other package
-exit
-bash ~/proot-menu-sync.sh
+npm run build
+npm install @capacitor/core @capacitor/cli @capacitor/android
+npx cap init ShellSpace com.shellspace.desktop --web-dir dist
+npx cap add android
+npx cap sync android
 ```
 
-The app will appear in your desktop menu automatically.
+Build the signed APK in Android Studio (**Build → Generate Signed Bundle / APK → APK**) or via Gradle (`cd android && ./gradlew assembleRelease`), then rename it to `ShellSpace-v0.5.apk`.
 
-## Raspberry Pi Monitor Bridge Setup
+### 2. Publish the `v0.5` Release on GitHub
 
-If you are using a Raspberry Pi Zero 2W to output to a monitor:
+- **Via GitHub Website (Easiest)**:
+  1. Go to your repository on GitHub → click **Releases** → **Draft a new release**.
+  2. Click **Choose a tag** → enter `v0.5` → click **Create new tag: v0.5 on publish**.
+  3. Title it **ShellSpace v0.5**, drag and drop `ShellSpace-v0.5.apk` into **Attach binaries**, and click **Publish release**.
+- **Via GitHub CLI (`gh`)**:
+  ```bash
+  gh release create v0.5 ./ShellSpace-v0.5.apk --title "ShellSpace v0.5" --generate-notes
+  ```
 
-### Step 1: Flash Raspberry Pi OS
+See [RELEASING.md](RELEASING.md) for keystore signing details.
 
-Flash standard Raspberry Pi OS to an SD card and boot the Pi.
+---
 
-### Step 2: Install VNC Viewer on the Pi
+## Documentation
 
-```bash
-sudo apt update
-sudo apt install realvnc-vnc-viewer
-```
+- [Architecture Overview](doc/ARCHITECTURE.md)
+- [Development Guide](doc/DEVELOPMENT.md)
+- [Releasing & APK Publishing](RELEASING.md)
+- [Roadmap](doc/ROADMAP.md)
+- [Compliance & Licensing](COMPLIANCE.md)
 
-### Step 3: Copy the Launcher Script
+---
 
-Copy `pi-launch_phone.sh` to your Pi:
+## License
 
-```bash
-curl -sL https://raw.githubusercontent.com/orailnoor/ShellSpace/main/pi-launch_phone.sh -o ~/pi-launch_phone.sh
-chmod +x ~/pi-launch_phone.sh
-```
-
-### Step 4: Connect and Launch
-
-1. Connect the phone to the Pi via USB cable
-2. Enable USB Tethering on the phone
-3. Start VNC on the phone: `bash ~/start-vnc.sh` (in Termux)
-4. Run the bridge script on the Pi:
-
-```bash
-bash ~/pi-launch_phone.sh
-```
-
-The script auto-detects the phone's IP and opens a fullscreen VNC session on the monitor.
-
-### Optional: Auto-Launch on Boot
-
-To make the Pi automatically connect when powered on, add to crontab:
-
-```bash
-crontab -e
-```
-
-Add this line:
-
-```
-@reboot sleep 15 && /home/pi/pi-launch_phone.sh
-```
-
-## Commands Reference
-
-| Command | What It Does |
-|---|---|
-| `bash ~/start-x11.sh` | Start desktop via Termux-X11 |
-| `bash ~/start-vnc.sh` | Start desktop via VNC (if installed) |
-| `bash ~/start-proot.sh` | Open Proot Linux shell |
-| `bash ~/proot-menu-sync.sh` | Sync Proot apps to desktop menu |
-| `bash ~/stop-linux.sh` | Stop all sessions |
-
-## Notes
-
-> [!WARNING]
-> **Disable Child Process in Developer Options**
-> On some Android versions (MIUI, One UI, stock Android 13+), the system may kill Termux background processes and drop your desktop session. To prevent this:
-> 1. Go to **Settings → Developer Options**
-> 2. Find **"Child process"** (may be labeled differently depending on your ROM)
-> 3. Disable child process restrictions for Termux
->
-> Without this, long-running sessions (VNC, Termux-X11) may be killed by the OS without warning.
-
-- Termux-X11 directly on the phone is faster than VNC. Use VNC only when you need monitor output through the Pi bridge or remote access from another device.
-- For standalone phone use without a monitor, Termux-X11 is the recommended option.
-- The Proot container shares the display with the native Termux desktop. Apps installed in Proot render on the same screen.
-- GPU acceleration works best on Adreno GPUs (Qualcomm Snapdragon phones). Other GPUs fall back to software rendering.
-
-## Credits
-
-Created by [orailnoor](https://youtube.com/@orailnoor)
-
-## License and third-party software
-
-ShellSpace is independent software licensed under
-[GNU GPL version 3 only](LICENSE). It is not affiliated with or endorsed by
-Termux, Termux:X11, TUR, Canonical, Ubuntu, or other upstream projects.
-
-The Android application incorporates GPL-licensed Termux:X11 components and
-bundles other third-party software under their respective licenses. See:
-
-- [Notices and attribution](NOTICE.md)
-- [Third-party software inventory](THIRD_PARTY_NOTICES.md)
-- [Release compliance status](COMPLIANCE.md)
-
-The current compliance checklist includes unresolved source provenance,
-reproducible-build, custom-prefix bootstrap, and wallpaper-license work. Do not
-describe a binary release as fully compliant until the blocking checklist items
-are complete.
+ShellSpace is free and open-source software licensed under the **GNU General Public License v3.0 (GPL-3.0)**.
+See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md) for details.

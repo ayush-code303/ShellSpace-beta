@@ -1,26 +1,19 @@
-# ShellSpace notices
+# ShellSpace Notices
 
-Copyright (C) 2026 orailnoor and ShellSpace contributors.
+Copyright (C) 2026 ShellSpace Contributors.
 
-ShellSpace is free software licensed under the GNU General Public License,
-version 3 only. See [LICENSE](LICENSE).
+ShellSpace is free and open-source software licensed under the GNU General Public License,
+version 3.0 (GPL-3.0). See [LICENSE](LICENSE).
 
-ShellSpace incorporates and modifies code from Termux:X11, including Android
-client/input code and the X server integration represented by `libXlorie.so`.
-Termux:X11 is licensed under GPL-3.0. Copyright remains with the Termux:X11
-contributors.
+ShellSpace is designed to interoperate with upstream open-source Linux distributions,
+package repositories, and virtualization tools including Ubuntu, Debian, Alpine Linux,
+Fedora, Arch Linux, Kali Linux, QEMU/KVM, libvirt, Podman, PRoot, XFCE4, LXQt, and MATE.
+Those components remain under their respective open-source licenses. See
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the license files shipped by each
+upstream package.
 
-ShellSpace also distributes or installs software from the Termux,
-Termux:X11, Termux User Repository, PRoot, PRoot-Distro, Flutter, and other
-upstream projects. Those components remain under their respective licenses.
-See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the license files
-shipped by each package.
+ShellSpace is an independent open-source project and is not affiliated with, sponsored by,
+or endorsed by Canonical, Debian, Alpine Linux, Red Hat/Fedora, QEMU, or any upstream
+distribution whose packages or images it can inspect or launch.
 
-ShellSpace is an independent project. It is not affiliated with, sponsored by,
-or endorsed by Termux, the Termux:X11 project, TUR, Canonical, Ubuntu, or the
-upstream projects whose software it can install.
-
-The names and marks of third parties belong to their respective owners and are
-used only to identify compatible software.
-
-This software is provided without warranty; see the GPL for details.
+This software is provided without warranty; see [LICENSE](LICENSE) for full details.

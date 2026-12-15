@@ -2,36 +2,37 @@
 
 ## Prerequisites
 
-- **Flutter SDK**: Dart `^3.10.3` (see [pubspec.yaml](../app/pubspec.yaml))
-- **Android SDK & JDK**: Java 17 (`sourceCompatibility = JavaVersion.VERSION_17`), Android NDK (configured by Flutter Gradle plugin)
-- **Target Architecture**: `arm64-v8a` only (see [build.gradle.kts](../app/android/app/build.gradle.kts))
+- **Node.js**: 20+ (22 recommended)
+- **npm**: 10+
+- Optional for Android APK builds: **Android Studio** + **JDK 17** + **Capacitor CLI**
 
-## Why `minSdk = 28` and `targetSdk = 28`
-
-In [build.gradle.kts](../app/android/app/build.gradle.kts), both `minSdk` and `targetSdk` are pinned to `28` (Android 9). On Android 10+ (`targetSdk >= 29`), SELinux W^X restrictions block `execve()` on binaries written to the app's writable data directory (`filesDir/usr/bin/*`). Targeting API 28 preserves direct native binary execution in app-private storage without PRoot.
-
-## Local Build & Testing
+## Local Development
 
 ```bash
-cd app
-flutter pub get
-flutter analyze
-flutter test
-flutter build apk --debug
+npm install
+npm run dev
 ```
 
-### Release Signing
+The development server runs at `http://localhost:3000`.
 
-See [RELEASING.md](../RELEASING.md) for keystore creation, `app/android/key.properties`, and CI environment variables (`SHELLSPACE_KEYSTORE`, `SHELLSPACE_KEYSTORE_PASSWORD`, `SHELLSPACE_KEY_ALIAS`, `SHELLSPACE_KEY_PASSWORD`).
+## Build & Type-Check
 
-## Native Libraries (`jniLibs/arm64-v8a`)
+```bash
+npm run lint
+npm run build
+```
 
-Bundled ARM64 shared libraries live in `app/android/app/src/main/jniLibs/arm64-v8a/`:
-- `libsocket_hook.so` — built from [socket_hook.c](../app/assets/socket_hook.c) (uses `SHELLSPACE_PREFIX` env var at runtime with fallback to `/data/user/0/com.orailnoor.shellspace/files/usr`).
-- `libXlorie.so` — native Termux:X11 X server (keep `com.termux.x11` Java classes in `app/android/app/src/main/java/com/termux/x11/` because `libXlorie.so` binds JNI symbols to `com.termux.x11`).
-- `libproot.so`, `libproot-loader.so`, `libtalloc.so`, `libandroid-shmem.so` — PRoot and shared-memory dependencies.
+Production assets are emitted into `dist/`.
 
-> [!IMPORTANT]
-> Any time `applicationId` changes, recompile `libsocket_hook.so` from `app/assets/socket_hook.c` (and rebuild `libXlorie.so` from Termux:X11 source) so the fallback paths inside the `.so` binaries match the package ID.
+## Project Layout
 
-To fetch optional wlroots headers/libraries for native experiments, run [fetch_deps.sh](../fetch_deps.sh) from a macOS/Linux shell.
+- `src/index.css` — Theme variables (`theme-navy`, `theme-material`, `theme-light`) and typography.
+- `src/data/catalog.ts` — Verified Linux package definitions, upstream VM templates, and branding exports.
+- `src/context/AppContext.tsx` — Persistent state, VM lifecycle actions, package queue, and shell engine.
+- `src/components/` — `AppShell`, `SettingsModal`, `TerminalSheet`, `QuickLaunchModal`, `PackageOperationCard`, `ShellSpaceUI`.
+- `src/screens/` — `HomeScreen`, `MachinesScreen`, `AppCatalogScreen`, `DesktopToolsScreen`, `StorageScreen`, `DesktopEnvironmentScreen`, `WelcomeScreen`, `SetupProgressScreen`.
+
+## Packaging for Android (`com.shellspace.desktop`)
+
+See [RELEASING.md](../RELEASING.md) for packaging `dist/` into a signed Android APK and
+publishing a GitHub release (`v0.5`).

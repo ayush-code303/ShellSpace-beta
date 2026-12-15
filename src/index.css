@@ -1,0 +1,215 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── Light Theme (Crisp Slate Daylight) ── */
+:root,
+.theme-light {
+  --ss-bg: #f3f6fb;
+  --ss-bg-end: #e9eff8;
+  --ss-sidebar: #ffffff;
+  --ss-surface: #ffffff;
+  --ss-surface-light: #eaf0f8;
+  --ss-surface-hover: #e1e9f5;
+  --ss-surface-border: #d5dfee;
+  --ss-card-bg: #ffffff;
+  --ss-card-bg-end: #f8fafd;
+  --ss-text-primary: #0f172a;
+  --ss-text-secondary: #334155;
+  --ss-text-muted: #64748b;
+  --ss-text-dim: #94a3b8;
+
+  --ss-primary: #2563eb;
+  --ss-primary-dark: #1d4ed8;
+  --ss-primary-soft: rgba(37, 99, 235, 0.12);
+  --ss-on-primary: #ffffff;
+  --ss-secondary: #0284c7;
+  --ss-accent: #16a34a;
+  --ss-warning: #d97706;
+  --ss-error: #dc2626;
+
+  --ss-radius-card: 16px;
+  --ss-radius-btn: 12px;
+  --ss-radius-nav: 12px;
+
+  --ss-active-grad-start: #eff6ff;
+  --ss-active-grad-end: #ecfdf5;
+  --ss-active-border: #bbf7d0;
+  --ss-active-title: #15803d;
+  --ss-active-sub: #166534;
+}
+
+/* ── Default Dark Navy Blue Theme (Panther Midnight) ── */
+.theme-navy {
+  --ss-bg: #070d19;
+  --ss-bg-end: #0b1426;
+  --ss-sidebar: #0a1222;
+  --ss-surface: #0e182d;
+  --ss-surface-light: #16233d;
+  --ss-surface-hover: #1c2c4c;
+  --ss-surface-border: #213457;
+  --ss-card-bg: #101c33;
+  --ss-card-bg-end: #0d172b;
+  --ss-text-primary: #f1f5fb;
+  --ss-text-secondary: #c8d6ec;
+  --ss-text-muted: #88a0c6;
+  --ss-text-dim: #576f96;
+
+  --ss-primary: #3b82f6;
+  --ss-primary-dark: #2563eb;
+  --ss-primary-soft: rgba(59, 130, 246, 0.16);
+  --ss-on-primary: #ffffff;
+  --ss-secondary: #38bdf8;
+  --ss-accent: #22c55e;
+  --ss-warning: #f59e0b;
+  --ss-error: #ef4444;
+
+  --ss-radius-card: 16px;
+  --ss-radius-btn: 12px;
+  --ss-radius-nav: 12px;
+
+  --ss-active-grad-start: #0c2231;
+  --ss-active-grad-end: #0f2428;
+  --ss-active-border: rgba(34, 197, 94, 0.35);
+  --ss-active-title: #4ade80;
+  --ss-active-sub: #bbf7d0;
+}
+
+/* ── Material Android Native Theme (Material You / Material 3) ── */
+.theme-material {
+  --ss-bg: #10131b;
+  --ss-bg-end: #131722;
+  --ss-sidebar: #161b26;
+  --ss-surface: #1b202d;
+  --ss-surface-light: #252c3d;
+  --ss-surface-hover: #2d3549;
+  --ss-surface-border: #364059;
+  --ss-card-bg: #1e2433;
+  --ss-card-bg-end: #1b2130;
+  --ss-text-primary: #e3e8f8;
+  --ss-text-secondary: #c4cde4;
+  --ss-text-muted: #93a0be;
+  --ss-text-dim: #6c7896;
+
+  --ss-primary: #a8c7fa;
+  --ss-primary-dark: #7cacf8;
+  --ss-primary-soft: rgba(168, 199, 250, 0.18);
+  --ss-on-primary: #062e6f;
+  --ss-secondary: #c2e7ff;
+  --ss-accent: #6dd58c;
+  --ss-warning: #fbbc04;
+  --ss-error: #f2b8b5;
+
+  --ss-radius-card: 24px;
+  --ss-radius-btn: 9999px;
+  --ss-radius-nav: 9999px;
+
+  --ss-active-grad-start: #122820;
+  --ss-active-grad-end: #172d26;
+  --ss-active-border: rgba(109, 213, 140, 0.36);
+  --ss-active-title: #6dd58c;
+  --ss-active-sub: #c4eed0;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--ss-bg);
+  color: var(--ss-text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-ss {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.ss-bg-gradient {
+  background: linear-gradient(180deg, var(--ss-bg) 0%, var(--ss-bg-end) 100%);
+}
+
+.ss-card {
+  background: var(--ss-card-bg);
+  border: 1px solid var(--ss-surface-border);
+  border-radius: var(--ss-radius-card);
+}
+
+.ss-btn-primary {
+  background: var(--ss-primary);
+  color: var(--ss-on-primary);
+  border-radius: var(--ss-radius-btn);
+  transition: opacity 150ms cubic-bezier(0.16, 1, 0.3, 1), transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ss-btn-primary:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+.ss-btn-primary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.ss-active-gradient {
+  background: linear-gradient(135deg, var(--ss-active-grad-start) 0%, var(--ss-active-grad-end) 100%);
+  border-color: var(--ss-active-border);
+}
+
+/* Focus visibility */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--ss-primary);
+  outline-offset: 2px;
+}
+
+/* Subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(136, 160, 198, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(136, 160, 198, 0.45);
+}
+
+@keyframes ssFadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ss-fade-in {
+  animation: ssFadeInUp 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-fade-in {
+    animation: none;
+  }
+}

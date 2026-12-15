@@ -1,0 +1,5 @@
+{
+  "name": "ShellSpace",
+  "description": "Run a full Linux desktop workspace — manage desktop environments, terminal, Linux App Store, dock apps, snapshots, and storage.",
+  "requestFramePermissions": []
+}

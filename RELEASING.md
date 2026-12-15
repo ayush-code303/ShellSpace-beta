@@ -1,46 +1,58 @@
-# Releasing ShellSpace
+# Releasing ShellSpace (v0.5+)
 
-The app checks `https://api.github.com/repos/orailnoor/ShellSpace/releases/latest`
-when it opens (at most every 6 hours) and offers the update in-app. A release
-reaches users only if it follows these steps.
+This guide covers packaging ShellSpace as an Android APK (via Capacitor or TWA) and
+publishing a versioned GitHub Release (e.g. `v0.5`).
 
-## One-time: release key
+---
 
-Every release must be signed with the same key, otherwise Android rejects the
-in-app update. Create it once and keep it (and its passwords) safe; share it
-privately with other maintainers. Never commit it.
+## Option A — Simplest Way: Publish via GitHub Web UI
+
+1. **Build the web bundle**:
+   ```bash
+   npm install
+   npm run build
+   ```
+2. **Wrap into an Android APK** (one-time setup using Capacitor):
+   ```bash
+   npm install @capacitor/core @capacitor/cli @capacitor/android
+   npx cap init ShellSpace com.shellspace.desktop --web-dir dist
+   npx cap add android
+   npx cap sync android
+   ```
+   Then build the release APK in Android Studio (`Build → Generate Signed Bundle / APK → APK`)
+   or via Gradle:
+   ```bash
+   cd android && ./gradlew assembleRelease
+   ```
+   Your APK will be at `android/app/build/outputs/apk/release/app-release.apk`.
+3. **Upload to GitHub Releases**:
+   - Open your GitHub repository → click **Releases** → **Draft a new release**.
+   - Click **Choose a tag**, type `v0.5`, and click **Create new tag: v0.5 on publish**.
+   - Set the Release title to `ShellSpace v0.5`.
+   - Drag and drop your `ShellSpace-v0.5.apk` into the **Attach binaries** box.
+   - Click **Publish release**.
+
+---
+
+## Option B — One-Line Publish with GitHub CLI (`gh`)
+
+If you have the [GitHub CLI](https://cli.github.com/) installed and authenticated (`gh auth login`):
+
+```bash
+gh release create v0.5 ./ShellSpace-v0.5.apk \
+  --title "ShellSpace v0.5" \
+  --notes "ShellSpace v0.5 — Dark Navy & Material Native themes, Machines & VMs manager, verified Linux package catalog, and custom Panther branding."
+```
+
+---
+
+## Signing Key (One-Time Setup)
+
+Keep one consistent release keystore so future Android updates install cleanly in place.
+Never commit your `.jks` file or passwords to Git.
 
 ```bash
 mkdir -p ~/.shellspace
 keytool -genkeypair -v -keystore ~/.shellspace/shellspace-release.jks \
   -alias shellspace -keyalg RSA -keysize 4096 -validity 10000
 ```
-
-Then create `app/android/key.properties` (git-ignored):
-
-```properties
-storeFile=/Users/<you>/.shellspace/shellspace-release.jks
-storePassword=<store password>
-keyAlias=shellspace
-keyPassword=<key password>
-```
-
-CI can use the environment variables `SHELLSPACE_KEYSTORE`,
-`SHELLSPACE_KEYSTORE_PASSWORD`, `SHELLSPACE_KEY_ALIAS` and `SHELLSPACE_KEY_PASSWORD`
-instead. Without a key the release build falls back to the debug key; such an
-APK installs fine but cannot update a published release.
-
-Releases up to v1.1.0 were signed with a debug key, so users on those versions
-must install the first key-signed release manually once. From then on updates
-install from inside the app.
-
-## Each release
-
-1. Bump `version:` in `app/pubspec.yaml`, both parts: `1.2.0+3` (name + build number).
-2. Build: `cd app && flutter build apk --release`
-3. Create a GitHub release on `orailnoor/ShellSpace` with tag `v1.2.0` (must match the
-   version name) and attach `app/build/app/outputs/flutter-apk/app-release.apk`.
-   The first `.apk` asset is what the app downloads.
-4. The release notes are shown in the in-app update sheet; keep them short.
-
-Drafts and pre-releases are ignored by the update check.
